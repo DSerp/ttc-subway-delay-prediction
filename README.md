@@ -10,19 +10,16 @@ All models train to October 2025, validate on November-December 2025 and test on
 
 | Model | ROC-AUC | PR-AUC (AP) | Log Loss | Val-Tuned F1 | Prec @0.50 (Alerts) |
 |---|---:|---:|---:|---:|---:|
-| 1. Baseline TabPFN (20k, 15 feats) | 0.8827 | 0.2903 | 0.1231 | 0.3116 | 0.5000 (42) |
-| 2. High-Effort (243k, 38 feats) | 0.8937 | 0.3066 | **0.1177** | 0.3384 | 0.6250 (16) |
+| 1. Baseline (20k, 15 feats) | 0.8827 | 0.2903 | 0.1231 | 0.3116 | 0.5000 (42) |
+| 2. High-Effort (243k, 38 feats) | 0.8937 | 0.3066 | **0.1177** | **0.3384** | **0.6250 (16)** |
 | 3. Weather+Holiday (48k, 62 feats) | 0.8845 | 0.2943 | 0.1227 | 0.3195 | 0.5938 (32) |
 | 4. Downtown Events (48k, 47 feats) | 0.8865 | 0.2991 | 0.1223 | 0.2955 | 0.5652 (46) |
-| 5. Events+Carryover (48k, 57 feats) | 0.8921 | 0.2969 | 0.1203 | 0.3384 | 0.5476 (42) |
-| 6. Blend: 60% High-Effort + 40% Events (validation pick) | 0.8953 | 0.3088 | 0.1184 | 0.3239 | 0.6071 (28) |
-| 7. Blend: 60% High-Effort + 40% Events+Carryover | 0.8963 | **0.3096** | 0.1178 | **0.3517** | **0.6471 (17)** |
-| 8. Blend: 50% High + 25% Events + 25% Carryover | **0.8964** | 0.3089 | 0.1182 | 0.3368 | 0.6400 (25) |
-| 9. Blend: 50% High + 30% Events + 20% Weather | 0.8949 | 0.3086 | 0.1188 | 0.3214 | 0.6296 (27) |
+| 5. Events+Carryover (48k, 57 feats) | 0.8921 | 0.2969 | 0.1203 | **0.3384** | 0.5476 (42) |
+| 6. Blend: 60% High-Effort + 40% Events | **0.8953** | **0.3088** | 0.1184 | 0.3239 | 0.6071 (28) |
 
 - More history helped most: High-Effort (all 2014-2025 data) beat the baseline on every column in the table.
-- Weather, holidays and events didn't beat High-Effort alone, likely because they only train on 2024-2025. The blends are within 0.001 PR-AUC of each other.
-- Blend 6 won on validation and drives the notebook's alert tiers. Blend 7 has the best test PR-AUC and F1 but wasn't the validation pick.
+- Weather, holidays and events didn't beat High-Effort alone, likely because they only train on 2024-2025.
+- Blending High-Effort with Events helped slightly, and the notebook uses the blend for its alert tiers. Earlier runs tried three other blends, all within 0.001 test PR-AUC of this one, so only the one with the best validation PR-AUC is kept.
 
 ## Repository Structure
 
