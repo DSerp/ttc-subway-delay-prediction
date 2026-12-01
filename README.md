@@ -2,26 +2,25 @@
 
 [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/DSerp/ttc-subway-delay-prediction/blob/main/ttc_subway_delays.ipynb)
 
-Predicting whether a logged Toronto TTC subway incident will exceed **10 minutes** (`Min Delay > 10`, ~3.7-4.5% positive rate) using **PriorLabs TabPFN** (`tabpfn-client`), strictly causal operational/carryover features, external context (Toronto weather, Ontario holidays, downtown sports schedules), and validation-calibrated tiered alerting.
+Predicts whether a logged TTC subway incident will cause a delay over 10 minutes (`Min Delay > 10`, about 4% of incidents) using TabPFN (`tabpfn-client`). Some experiments add Toronto weather, Ontario holidays and downtown sports schedules.
 
-## Key Results (Held-Out 2026 Test Set, 5,000 Incidents)
+## Results (2026 test set, 5,000 incidents)
 
-All models share the exact same leak-free chronological split (Train: `<= Oct 2025`, Validation: `Nov-Dec 2025`, Test: uniform 5,000-row 2026 sample; `Min Gap` excluded due to post-incident leakage):
+All models train to October 2025, validate on November-December 2025 and test on 5,000 random 2026 incidents. `Min Gap` is excluded since it's only known afterward.
 
 | Model | ROC-AUC | PR-AUC (AP) | Log Loss | Val-Tuned F1 | Prec @0.50 (Alerts) |
 |---|---:|---:|---:|---:|---:|
-| 1. Baseline TabPFN (20k, 15 feats) | 0.8827 | 0.2903 | 0.1231 | 0.3116 | 0.5000 (42) |
-| 2. High-Effort Full History (243k, 38 feats) | 0.8937 | 0.3066 | **0.1177** | 0.3384 | 0.6250 (16) |
-| 3. Weather + Holidays Modern (48k, 62 feats) | 0.8845 | 0.2943 | 0.1227 | 0.3195 | 0.5938 (32) |
-| 4. Downtown Sports Events Modern (48k, 47 feats) | 0.8865 | 0.2991 | 0.1223 | 0.2955 | 0.5652 (46) |
-| 5. Events + Causal Carryover Modern (48k, 57 feats) | 0.8921 | 0.2969 | 0.1203 | 0.3384 | 0.5476 (42) |
-| 6. Blend: 60% High-Effort + 40% Events | 0.8953 | 0.3088 | 0.1184 | 0.3239 | 0.6071 (28) |
-| **7. Blend: 60% High-Effort + 40% Events+Carryover** | 0.8963 | **0.3096** | 0.1178 | **0.3517** | **0.6471 (17)** |
-| 8. Blend: 50% High + 25% Events + 25% Carryover | **0.8964** | 0.3089 | 0.1182 | 0.3368 | 0.6400 (25) |
-| 9. Blend: 50% High + 30% Events + 20% Weather | 0.8949 | 0.3086 | 0.1188 | 0.3214 | 0.6296 (27) |
+| 1. Baseline (20k, 9 feats) | 0.8828 | 0.2878 | 0.1232 | 0.3189 | 0.4894 (47) |
+| 2. High-Effort (243k, 19 feats) | **0.9064** | **0.3244** | **0.1134** | **0.3673** | **0.6923 (13)** |
+| 3. Weather+Holiday (48k, 29 feats) | 0.9022 | 0.3208 | 0.1175 | 0.3471 | 0.5833 (48) |
+| 4. Downtown Events (48k, 23 feats) | 0.8937 | 0.3001 | 0.1184 | 0.3288 | 0.5946 (37) |
+| 5. Events+Carryover (48k, 30 feats) | 0.8842 | 0.2883 | 0.1231 | 0.2936 | 0.5714 (42) |
+| 6. Blend: 60% High-Effort + 40% Events | 0.9035 | 0.3196 | 0.1146 | 0.3644 | 0.6429 (14) |
 
-- **What helped most:** Full 2014-2025 training history with delay code text descriptions and causal rolling load (`High-Effort`), plus blending with a modern-regime model enriched with strictly causal completed-delay carryover (`end_ts = start_ts + Min Delay < t`) for lines, stations, and repeat-fault trainsets.
-- **What didn't beat High-Effort standalone:** Weather + Ontario holidays and downtown sports schedules alone trailed the full-history model due to the smaller 2024-2025 window, though blending them with `High-Effort` improves both ranking and alerting precision.
+- More history helped most: High-Effort (all 2014-2025 data) was best on every column.
+- Weather+Holiday came close using only 2024-2025 data. Adding carryover to Events made it worse in this run.
+- The blend didn't beat High-Effort, so the notebook's alert tiers use High-Effort (best validation PR-AUC). Its High Alert tier flags 1.2% of 2026 incidents, and 53% of those run over 10 minutes.
+- With 186 long delays in the test set, PR-AUC gaps of about 0.01 could be noise.
 
 ## Repository Structure
 
@@ -38,6 +37,6 @@ ttc-subway-delay-prediction/
 
 ## Quick Start in Colab
 
-1. Click the **Open in Colab** badge above (no Google Drive mount required - data loads directly from this repository).
+1. Click the **Open in Colab** badge above. Data loads directly from this repository. The notebook mounts your Google Drive to save trained models in `MyDrive/ttc_subway_delay_data`, so later runs can reload them instead of refitting.
 2. Add your PriorLabs API key as a Colab Secret named `PRIOR_API_KEY` (or set the `PRIOR_API_KEY` environment variable).
-3. Run all cells. *(Note: the full `High-Effort` TabPFN Thinking Mode fit on 243k rows takes ~20-45 minutes when training from scratch.)*
+3. Run all cells. Fitting the High-Effort model from scratch on 243k rows took about 30 minutes in the last run. The default CPU runtime is enough, since TabPFN fits on Prior Labs' servers.
