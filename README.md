@@ -10,16 +10,17 @@ All models train to October 2025, validate on November-December 2025 and test on
 
 | Model | ROC-AUC | PR-AUC (AP) | Log Loss | Val-Tuned F1 | Prec @0.50 (Alerts) |
 |---|---:|---:|---:|---:|---:|
-| 1. Baseline (20k, 15 feats) | 0.8827 | 0.2903 | 0.1231 | 0.3116 | 0.5000 (42) |
-| 2. High-Effort (243k, 38 feats) | 0.8937 | 0.3066 | **0.1177** | **0.3384** | **0.6250 (16)** |
-| 3. Weather+Holiday (48k, 62 feats) | 0.8845 | 0.2943 | 0.1227 | 0.3195 | 0.5938 (32) |
-| 4. Downtown Events (48k, 47 feats) | 0.8865 | 0.2991 | 0.1223 | 0.2955 | 0.5652 (46) |
-| 5. Events+Carryover (48k, 57 feats) | 0.8921 | 0.2969 | 0.1203 | **0.3384** | 0.5476 (42) |
-| 6. Blend: 60% High-Effort + 40% Events | **0.8953** | **0.3088** | 0.1184 | 0.3239 | 0.6071 (28) |
+| 1. Baseline (20k, 9 feats) | 0.8828 | 0.2878 | 0.1232 | 0.3189 | 0.4894 (47) |
+| 2. High-Effort (243k, 19 feats) | **0.9064** | **0.3244** | **0.1134** | **0.3673** | **0.6923 (13)** |
+| 3. Weather+Holiday (48k, 29 feats) | 0.9022 | 0.3208 | 0.1175 | 0.3471 | 0.5833 (48) |
+| 4. Downtown Events (48k, 23 feats) | 0.8937 | 0.3001 | 0.1184 | 0.3288 | 0.5946 (37) |
+| 5. Events+Carryover (48k, 30 feats) | 0.8842 | 0.2883 | 0.1231 | 0.2936 | 0.5714 (42) |
+| 6. Blend: 60% High-Effort + 40% Events | 0.9035 | 0.3196 | 0.1146 | 0.3644 | 0.6429 (14) |
 
-- More history helped most: High-Effort (all 2014-2025 data) beat the baseline on every column in the table.
-- Weather, holidays and events didn't beat High-Effort alone, likely because they only train on 2024-2025.
-- Blending High-Effort with Events helped slightly, and the notebook uses the blend for its alert tiers. Earlier runs tried three other blends, all within 0.001 test PR-AUC of this one, so only the one with the best validation PR-AUC is kept.
+- More history helped most: High-Effort (all 2014-2025 data) was best on every column.
+- Weather+Holiday came close using only 2024-2025 data. Adding carryover to Events made it worse in this run.
+- The blend didn't beat High-Effort, so the notebook's alert tiers use High-Effort (best validation PR-AUC). Its High Alert tier flags 1.2% of 2026 incidents, and 53% of those run over 10 minutes.
+- With 186 long delays in the test set, PR-AUC gaps of about 0.01 could be noise.
 
 ## Repository Structure
 
@@ -38,4 +39,4 @@ ttc-subway-delay-prediction/
 
 1. Click the **Open in Colab** badge above. Data loads directly from this repository. The notebook mounts your Google Drive to save trained models in `MyDrive/ttc_subway_delay_data`, so later runs can reload them instead of refitting.
 2. Add your PriorLabs API key as a Colab Secret named `PRIOR_API_KEY` (or set the `PRIOR_API_KEY` environment variable).
-3. Run all cells. Fitting the High-Effort model from scratch on 243k rows takes about 20-45 minutes.
+3. Run all cells. Fitting the High-Effort model from scratch on 243k rows took about 30 minutes in the last run. The default CPU runtime is enough, since TabPFN fits on Prior Labs' servers.
