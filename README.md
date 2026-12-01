@@ -36,6 +36,6 @@ ttc-subway-delay-prediction/
 
 ## Quick Start in Colab
 
-1. Click the **Open in Colab** badge above. Data loads directly from this repository, so you don't need to mount Google Drive.
+1. Click the **Open in Colab** badge above. Data loads directly from this repository. The notebook mounts your Google Drive to save trained models in `MyDrive/ttc_subway_delay_data`, so later runs can reload them instead of refitting.
 2. Add your PriorLabs API key as a Colab Secret named `PRIOR_API_KEY` (or set the `PRIOR_API_KEY` environment variable).
 3. Run all cells. Fitting the High-Effort model from scratch on 243k rows takes about 20-45 minutes.
