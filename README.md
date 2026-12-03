@@ -10,16 +10,17 @@ All models train to October 2025, validate on November-December 2025 and test on
 
 | Model | ROC-AUC | PR-AUC (AP) | Log Loss | Val-Tuned F1 | Prec @0.50 (Alerts) |
 |---|---:|---:|---:|---:|---:|
-| 1. Baseline (20k, 9 feats) | 0.8828 | 0.2878 | 0.1232 | 0.3189 | 0.4894 (47) |
-| 2. High-Effort (243k, 19 feats) | **0.9064** | **0.3244** | **0.1134** | **0.3673** | **0.6923 (13)** |
-| 3. Weather+Holiday (48k, 29 feats) | 0.9022 | 0.3208 | 0.1175 | 0.3471 | 0.5833 (48) |
-| 4. Downtown Events (48k, 23 feats) | 0.8937 | 0.3001 | 0.1184 | 0.3288 | 0.5946 (37) |
-| 5. Events+Carryover (48k, 30 feats) | 0.8842 | 0.2883 | 0.1231 | 0.2936 | 0.5714 (42) |
-| 6. Blend: 60% High-Effort + 40% Events | 0.9035 | 0.3196 | 0.1146 | 0.3644 | 0.6429 (14) |
+| 1. Baseline (20k, 13 feats) | 0.8860 | 0.2945 | 0.1217 | 0.3199 | 0.5250 (40) |
+| 2. High-Effort (243k, 24 feats) | **0.9074** | **0.3405** | **0.1125** | **0.3793** | 0.6078 (51) |
+| 3. Weather+Holiday (48k, 34 feats) | 0.8938 | 0.3043 | 0.1190 | 0.3039 | 0.5538 (65) |
+| 4. Downtown Events (48k, 28 feats) | 0.8900 | 0.2964 | 0.1206 | 0.2852 | 0.5484 (62) |
+| 5. Events+Carryover (48k, 35 feats) | 0.8886 | 0.2910 | 0.1225 | 0.2504 | **0.6207 (58)** |
+| 6. Blend: 60% High-Effort + 40% Events | 0.9004 | 0.3285 | 0.1153 | 0.3721 | 0.6078 (51) |
 
-- More history helped most: High-Effort (all 2014-2025 data) was best on every column.
-- Weather+Holiday came close using only 2024-2025 data. Adding carryover to Events made it worse in this run.
-- The blend didn't beat High-Effort, so the notebook's alert tiers use High-Effort (best validation PR-AUC). Its High Alert tier flags 1.2% of 2026 incidents, and 53% of those run over 10 minutes.
+- More history plus normalized categoricals helped most: High-Effort (all 2014–2025 data) was best on ROC-AUC, PR-AUC (0.341 vs. 0.324 previously), Log Loss, and Val-Tuned F1 (0.379).
+- Normalizing `Station` (2,233 → 79 canonical stations, handling 2025–2026 renames like `TMU` → `DUNDAS` and `CEDARVALE` → `EGLINTON WEST`), `Line` (97 → 7), `Bound` (9 → 5), `Vehicle` (`fleet_type` + trainset carryover IDs), and `Code`/`code_description` cleaned up high-cardinality fragmentation. Replacing 79-level `Station` inside TabPFN with 14-zone `station_zone` (`<= 30` categories) plus physical line topology (`station_pos`, `stops_from_core`, `station_is_terminus`) ensures TabPFN treats station zones as true categoricals rather than ordinal numbers.
+- Weather+Holiday was the best of the three 2024–2025 models (PR-AUC 0.304).
+- The blend didn't beat High-Effort, so the notebook's alert tiers use High-Effort (best validation PR-AUC). Its High Alert tier flags 1.2% of 2026 incidents with a 56.7% hit rate (Watch + High Alert catch 47.3% of delays over 10 minutes).
 - With 186 long delays in the test set, PR-AUC gaps of about 0.01 could be noise.
 
 ## Repository Structure
